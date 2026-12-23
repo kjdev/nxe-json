@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-23
+
 ### Fixed
 
 - `nxe_json_parse` and `nxe_json_parse_untrusted` no longer crash when

@@ -446,6 +446,8 @@ ngx_flag_t nxe_json_equal(nxe_json_t *a, nxe_json_t *b);
  * zero-cleared as a defensive safeguard; callers must still check the
  * return value before reading *diff.
  *
+ * @param[in] log   used for debug logging only; may be NULL
+ *
  * @return NGX_OK on success, NGX_ERROR on non-numeric input or a lossy
  *         comparison that must be rejected.
  */
@@ -467,7 +469,8 @@ ngx_int_t nxe_json_compare(nxe_json_t *a, nxe_json_t *b,
  * that expect a C string (strlen, %s, ngx_strchr) without an extra
  * copy.
  *
- * @return allocated ngx_str_t, or NULL on error.
+ * @return allocated ngx_str_t, or NULL on error (including a NULL
+ *         json or pool).
  */
 ngx_str_t *nxe_json_stringify_compact(nxe_json_t *json, ngx_pool_t *pool);
 
@@ -486,7 +489,8 @@ ngx_str_t *nxe_json_stringify_compact(nxe_json_t *json, ngx_pool_t *pool);
  * The returned buffer is NUL-terminated (`data[len] == '\0'`); `len`
  * does not include the terminator.
  *
- * @return allocated ngx_str_t, or NULL on error.
+ * @return allocated ngx_str_t, or NULL on error (including a NULL
+ *         json or pool).
  */
 ngx_str_t *nxe_json_stringify_compact_sorted(nxe_json_t *json,
     ngx_pool_t *pool);
@@ -509,7 +513,8 @@ ngx_str_t *nxe_json_stringify_compact_sorted(nxe_json_t *json,
  * @param[in] indent  spaces per indent level (clamped to [1, 31];
  *                    0 is promoted to 1)
  *
- * @return allocated ngx_str_t, or NULL on error.
+ * @return allocated ngx_str_t, or NULL on error (including a NULL
+ *         json or pool).
  */
 ngx_str_t *nxe_json_stringify_pretty(nxe_json_t *json, ngx_pool_t *pool,
     ngx_uint_t indent);

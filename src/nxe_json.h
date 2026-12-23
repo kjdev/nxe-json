@@ -152,6 +152,11 @@ nxe_json_t *nxe_json_object_get_ns(nxe_json_t *json, ngx_str_t *key);
  * result; callers that need to distinguish them should use
  * nxe_json_object_get() + nxe_json_string().
  *
+ * For non-empty strings value->data[value->len] == '\0', as with
+ * nxe_json_string().  value->len excludes the terminator.  Empty
+ * strings have no buffer to terminate, so check value->len before
+ * passing value->data to a C string API.
+ *
  * *value is only meaningful when NGX_OK is returned.  On failure it is
  * zero-cleared (value->data = NULL, value->len = 0) as a defensive
  * safeguard against callers that forget to check the return value;

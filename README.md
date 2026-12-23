@@ -52,6 +52,8 @@ opaque `nxe_json_t *` handle, so consumers do not have to include
   consumers reading by length are unaffected; callers MAY pass
   `value.data` directly to C string APIs (`strlen`, `%s`, `ngx_strcmp`)
   as long as the string contains no embedded NUL bytes.
+  `nxe_json_object_get_string` terminates its copy the same way for
+  non-empty strings; an empty string yields `value.data == NULL`.
 - **nginx-friendly allocation model** — copied strings and stringify
   results are allocated from `ngx_pool_t`; JSON handles are
   jansson-owned and must be released with `nxe_json_free()`. The only

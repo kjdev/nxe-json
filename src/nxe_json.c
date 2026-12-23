@@ -32,6 +32,15 @@
  * them. */
 #define NXE_JSON_MAX_SAFE_INTEGER  9007199254740992LL
 
+/* nginx's ngx_log_error() dereferences log without a NULL check, while
+ * the public API lets callers pass a NULL pool / log. */
+#define NXE_JSON_LOG_ERROR(level, log, ...)                                  \
+        do {                                                                 \
+            if ((log) != NULL) {                                             \
+                ngx_log_error(level, log, __VA_ARGS__);                      \
+            }                                                                \
+        } while (0)
+
 
 static ngx_log_t *
 nxe_json_log(ngx_pool_t *pool)
@@ -57,16 +66,16 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
     size_t size;
 
     if (json == NULL) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: validation failed, NULL value");
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: validation failed, NULL value");
         return NGX_ERROR;
     }
 
     if (depth > NXE_JSON_MAX_DEPTH) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: validation failed, "
-                      "depth %ui exceeds limit %ui",
-                      depth, (ngx_uint_t) NXE_JSON_MAX_DEPTH);
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: validation failed, "
+                           "depth %ui exceeds limit %ui",
+                           depth, (ngx_uint_t) NXE_JSON_MAX_DEPTH);
         return NGX_ERROR;
     }
 
@@ -75,10 +84,10 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
     case JSON_STRING:
         size = json_string_length(json);
         if (size > NXE_JSON_MAX_STRING_LENGTH) {
-            ngx_log_error(NGX_LOG_ERR, log, 0,
-                          "nxe_json: validation failed, "
-                          "string length %uz exceeds limit %uz",
-                          size, (size_t) NXE_JSON_MAX_STRING_LENGTH);
+            NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                               "nxe_json: validation failed, "
+                               "string length %uz exceeds limit %uz",
+                               size, (size_t) NXE_JSON_MAX_STRING_LENGTH);
             return NGX_ERROR;
         }
         break;
@@ -86,10 +95,10 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
     case JSON_ARRAY:
         size = json_array_size(json);
         if (size > NXE_JSON_MAX_ARRAY_SIZE) {
-            ngx_log_error(NGX_LOG_ERR, log, 0,
-                          "nxe_json: validation failed, "
-                          "array size %uz exceeds limit %uz",
-                          size, (size_t) NXE_JSON_MAX_ARRAY_SIZE);
+            NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                               "nxe_json: validation failed, "
+                               "array size %uz exceeds limit %uz",
+                               size, (size_t) NXE_JSON_MAX_ARRAY_SIZE);
             return NGX_ERROR;
         }
 
@@ -103,10 +112,10 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
     case JSON_OBJECT:
         size = json_object_size(json);
         if (size > NXE_JSON_MAX_OBJECT_KEYS) {
-            ngx_log_error(NGX_LOG_ERR, log, 0,
-                          "nxe_json: validation failed, "
-                          "object key count %uz exceeds limit %uz",
-                          size, (size_t) NXE_JSON_MAX_OBJECT_KEYS);
+            NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                               "nxe_json: validation failed, "
+                               "object key count %uz exceeds limit %uz",
+                               size, (size_t) NXE_JSON_MAX_OBJECT_KEYS);
             return NGX_ERROR;
         }
 
@@ -114,10 +123,10 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
          * (JSON_ALLOW_NUL is never set), so ngx_strlen is safe here. */
         json_object_foreach(json, key, value) {
             if (ngx_strlen(key) > NXE_JSON_MAX_STRING_LENGTH) {
-                ngx_log_error(NGX_LOG_ERR, log, 0,
-                              "nxe_json: validation failed, "
-                              "object key length exceeds limit %uz",
-                              (size_t) NXE_JSON_MAX_STRING_LENGTH);
+                NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                                   "nxe_json: validation failed, "
+                                   "object key length exceeds limit %uz",
+                                   (size_t) NXE_JSON_MAX_STRING_LENGTH);
                 return NGX_ERROR;
             }
 
@@ -135,8 +144,8 @@ nxe_json_validate(json_t *json, ngx_uint_t depth, ngx_log_t *log)
         break;
 
     default:
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: validation failed, unknown type");
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: validation failed, unknown type");
         return NGX_ERROR;
     }
 
@@ -154,26 +163,26 @@ nxe_json_parse(ngx_str_t *data, ngx_pool_t *pool)
     log = nxe_json_log(pool);
 
     if (data == NULL || data->data == NULL || data->len == 0) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: parse failed, empty input");
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: parse failed, empty input");
         return NULL;
     }
 
     if (data->len > NXE_JSON_MAX_SIZE) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: parse failed, input too large: "
-                      "%uz bytes (limit: %uz)",
-                      data->len, (size_t) NXE_JSON_MAX_SIZE);
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: parse failed, input too large: "
+                           "%uz bytes (limit: %uz)",
+                           data->len, (size_t) NXE_JSON_MAX_SIZE);
         return NULL;
     }
 
     root = json_loadb((const char *) data->data, data->len,
                       JSON_DECODE_ANY | JSON_REJECT_DUPLICATES, &error);
     if (root == NULL) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: parse failed at line %d: %s "
-                      "(input %uz bytes)",
-                      error.line, error.text, data->len);
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: parse failed at line %d: %s "
+                           "(input %uz bytes)",
+                           error.line, error.text, data->len);
         return NULL;
     }
 
@@ -314,8 +323,8 @@ nxe_json_object_get_string(nxe_json_t *json, const char *key,
 
     buf = ngx_pnalloc(pool, tmp.len);
     if (buf == NULL) {
-        ngx_log_error(NGX_LOG_ERR, pool->log, 0,
-                      "nxe_json: object_get_string alloc failed");
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, pool->log, 0,
+                           "nxe_json: object_get_string alloc failed");
         return NGX_ERROR;
     }
 
@@ -729,11 +738,9 @@ nxe_json_compare(nxe_json_t *a, nxe_json_t *b, double *diff,
         return NGX_ERROR;
     }
 
-    if (log != NULL) {
-        ngx_log_error(NGX_LOG_DEBUG, log, 0,
-                      "nxe_json: compare via double fallback: "
-                      "%f vs %f", da, db);
-    }
+    NXE_JSON_LOG_ERROR(NGX_LOG_DEBUG, log, 0,
+                       "nxe_json: compare via double fallback: "
+                       "%f vs %f", da, db);
 
     *diff = (da > db) ? 1.0 : (da < db) ? -1.0 : 0.0;
 
@@ -754,8 +761,8 @@ nxe_json_stringify_flags(nxe_json_t *json, ngx_pool_t *pool,
     log = nxe_json_log(pool);
 
     if (j == NULL || pool == NULL) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: %s, NULL input", tag);
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: %s, NULL input", tag);
         return NULL;
     }
 
@@ -763,8 +770,8 @@ nxe_json_stringify_flags(nxe_json_t *json, ngx_pool_t *pool,
      * nxe_json_parse) also serialize; plain json_dumps rejects them. */
     s = json_dumps(j, jansson_flags | JSON_ENCODE_ANY);
     if (s == NULL) {
-        ngx_log_error(NGX_LOG_ERR, log, 0,
-                      "nxe_json: %s, json_dumps failed", tag);
+        NXE_JSON_LOG_ERROR(NGX_LOG_ERR, log, 0,
+                           "nxe_json: %s, json_dumps failed", tag);
         return NULL;
     }
 

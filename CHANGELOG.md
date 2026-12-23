@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `nxe_json_parse` and `nxe_json_parse_untrusted` no longer crash when
+  `pool` is NULL and the input is rejected, and the
+  `nxe_json_stringify_*` functions return NULL instead of crashing when
+  `pool` is NULL
+
 ## [0.5.0] - 2026-05-19
 
 ### Added

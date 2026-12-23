@@ -321,7 +321,7 @@ nxe_json_object_get_string(nxe_json_t *json, const char *key,
         return NGX_OK;
     }
 
-    buf = ngx_pnalloc(pool, tmp.len);
+    buf = ngx_pnalloc(pool, tmp.len + 1);
     if (buf == NULL) {
         NXE_JSON_LOG_ERROR(NGX_LOG_ERR, pool->log, 0,
                            "nxe_json: object_get_string alloc failed");
@@ -329,6 +329,7 @@ nxe_json_object_get_string(nxe_json_t *json, const char *key,
     }
 
     ngx_memcpy(buf, tmp.data, tmp.len);
+    buf[tmp.len] = '\0';
     value->data = buf;
     value->len = tmp.len;
 

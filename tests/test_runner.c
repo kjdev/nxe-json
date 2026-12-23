@@ -469,6 +469,7 @@ TEST(object_get_string_convenience){
     ASSERT_EQ_INT(nxe_json_object_get_string(root, "s", &v, pool),
                   NGX_OK);
     ASSERT_STR_EQ(v, "hi");
+    ASSERT_EQ_INT(v.data[v.len], '\0');
 
     ASSERT_EQ_INT(nxe_json_object_get_string(root, "missing", &v, pool),
                   NGX_DECLINED);

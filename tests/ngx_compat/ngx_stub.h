@@ -77,12 +77,11 @@ struct ngx_log_s {
     ngx_uint_t  log_level;
 };
 
+/* Like nginx, dereference log unconditionally so that a NULL log crashes. */
 #define ngx_log_error(level, log, err, ...)                                  \
         do {                                                                 \
             (void) (err);                                                    \
-            if ((log) != NULL                                                \
-                && (ngx_uint_t) (level) <= (log)->log_level)                 \
-            {                                                                \
+            if ((ngx_uint_t) (level) <= (log)->log_level) {                  \
                 fprintf(stderr, "[nxe_json_stub] ");                         \
                 fprintf(stderr, __VA_ARGS__);                                \
                 fprintf(stderr, "\n");                                       \

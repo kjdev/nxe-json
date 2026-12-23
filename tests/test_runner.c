@@ -201,6 +201,12 @@ TEST(parse_null_pool){
     nxe_json_free(root);
 
     ASSERT(nxe_json_parse(&bad, NULL) == NULL);
+    ASSERT(nxe_json_parse(NULL, NULL) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&bad, NULL) == NULL);
+
+    /* one byte over the limit; rejected before the data is read */
+    bad.len = NXE_JSON_MAX_SIZE + 1;
+    ASSERT(nxe_json_parse(&bad, NULL) == NULL);
 }
 
 
@@ -248,6 +254,7 @@ TEST(parse_untrusted_depth_limit){
     nxe_json_free(ok);
 
     ASSERT(nxe_json_parse_untrusted(&input, pool) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&input, NULL) == NULL);
 
     free(buf);
 }
@@ -275,6 +282,7 @@ TEST(parse_untrusted_array_limit){
     input.len = off;
 
     ASSERT(nxe_json_parse_untrusted(&input, pool) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&input, NULL) == NULL);
 
     free(buf);
 }
@@ -296,6 +304,7 @@ TEST(parse_untrusted_string_limit){
     input.len = len;
 
     ASSERT(nxe_json_parse_untrusted(&input, pool) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&input, NULL) == NULL);
 
     free(buf);
 }
@@ -324,6 +333,7 @@ TEST(parse_untrusted_object_key_length_limit){
     input.len = off;
 
     ASSERT(nxe_json_parse_untrusted(&input, pool) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&input, NULL) == NULL);
 
     free(buf);
 }
@@ -357,6 +367,7 @@ TEST(parse_untrusted_object_keys_limit){
     input.len = off;
 
     ASSERT(nxe_json_parse_untrusted(&input, pool) == NULL);
+    ASSERT(nxe_json_parse_untrusted(&input, NULL) == NULL);
 
     free(buf);
 }
@@ -1295,6 +1306,20 @@ TEST(stringify_compact_basic){
 }
 
 
+TEST(stringify_compact_null_inputs){
+    ngx_str_t input = sz("[1]");
+    nxe_json_t *root;
+
+    ASSERT(nxe_json_stringify_compact(NULL, pool) == NULL);
+    ASSERT(nxe_json_stringify_compact(NULL, NULL) == NULL);
+
+    root = nxe_json_parse(&input, pool);
+    ASSERT(root != NULL);
+    ASSERT(nxe_json_stringify_compact(root, NULL) == NULL);
+    nxe_json_free(root);
+}
+
+
 TEST(stringify_encodes_scalar_root){
     /* nxe_json_parse accepts scalar roots via JSON_DECODE_ANY;
      * stringify must round-trip them (requires JSON_ENCODE_ANY). */
@@ -1404,6 +1429,7 @@ TEST(stringify_pretty_null_inputs){
 
     out = nxe_json_stringify_pretty(NULL, pool, 2);
     ASSERT(out == NULL);
+    ASSERT(nxe_json_stringify_pretty(NULL, NULL, 2) == NULL);
 
     root = nxe_json_parse(&input, pool);
     ASSERT(root != NULL);
@@ -1492,6 +1518,7 @@ TEST(stringify_compact_sorted_null_inputs){
 
     out = nxe_json_stringify_compact_sorted(NULL, pool);
     ASSERT(out == NULL);
+    ASSERT(nxe_json_stringify_compact_sorted(NULL, NULL) == NULL);
 
     root = nxe_json_parse(&input, pool);
     ASSERT(root != NULL);
@@ -1814,6 +1841,7 @@ main(void)
     /* stringify_compact */
     RUN(stringify_compact_basic);
     RUN(stringify_compact_roundtrip);
+    RUN(stringify_compact_null_inputs);
     RUN(stringify_encodes_scalar_root);
     RUN(stringify_pretty_has_newlines_and_indent);
     RUN(stringify_pretty_clamps_indent);

@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `pool` is NULL and the input is rejected, and the
   `nxe_json_stringify_*` functions return NULL instead of crashing when
   `pool` is NULL
+- `nxe_json_object_get_string` now NUL-terminates the pool copy of a
+  non-empty string.  `value->len` is unchanged
 
 ## [0.5.0] - 2026-05-19
 

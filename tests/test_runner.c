@@ -1749,6 +1749,39 @@ TEST(free_on_null){
 
 
 /* ============================================================ */
+/* version                                                       */
+/* ============================================================ */
+
+TEST(version_matches_changelog){
+    FILE *fp;
+    char line[256], version[32], number_as_string[32];
+    int found = 0;
+
+    /* relative to tests/, where the Makefile runs the binary */
+    fp = fopen("../CHANGELOG.md", "r");
+    ASSERT(fp != NULL);
+
+    while (fgets(line, sizeof(line), fp) != NULL) {
+        /* the digit class skips the "[Unreleased]" heading */
+        if (sscanf(line, "## [%31[0-9.]]", version) == 1) {
+            found = 1;
+            break;
+        }
+    }
+    fclose(fp);
+
+    ASSERT(found);
+    ASSERT(strcmp(version, NXE_JSON_VERSION) == 0);
+
+    snprintf(number_as_string, sizeof(number_as_string), "%d.%d.%d",
+             nxe_json_version / 1000000,
+             nxe_json_version / 1000 % 1000,
+             nxe_json_version % 1000);
+    ASSERT(strcmp(number_as_string, NXE_JSON_VERSION) == 0);
+}
+
+
+/* ============================================================ */
 /* main                                                          */
 /* ============================================================ */
 
@@ -1861,6 +1894,9 @@ main(void)
     /* edge cases */
     RUN(type_on_null);
     RUN(free_on_null);
+
+    /* version */
+    RUN(version_matches_changelog);
 
     printf("\n%d passed, %d failed (out of %d)\n",
            stats.passed, stats.failed, stats.total);

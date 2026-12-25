@@ -29,8 +29,8 @@
  *
  * nxe_json_version is major * 1000000 + minor * 1000 + patch.
  */
-#define nxe_json_version  5001
-#define NXE_JSON_VERSION  "0.5.1"
+#define nxe_json_version  6000
+#define NXE_JSON_VERSION  "0.6.0"
 
 
 /*

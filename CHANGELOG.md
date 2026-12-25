@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Add the `nxe_json_version` and `NXE_JSON_VERSION` macros so consumers
+  can require a minimum version at compile time
+
 ## [0.5.1] - 2026-12-23
 
 ### Fixed

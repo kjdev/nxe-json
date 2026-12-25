@@ -64,6 +64,20 @@ opaque `nxe_json_t *` handle, so consumers do not have to include
   object keys in ascending byte order at every level for
   deterministic, canonical output.
 
+## Version check
+
+`src/nxe_json.h` defines `nxe_json_version`
+(`major * 1000000 + minor * 1000 + patch`) and `NXE_JSON_VERSION`
+(string form).
+A consumer can reject an older nxe-json at compile time, replacing
+`<required>` with the minimum `nxe_json_version` it needs:
+
+```c
+#if !defined(nxe_json_version) || nxe_json_version < <required>
+#error "nxe-json is too old"
+#endif
+```
+
 ## API overview
 
 See [`src/nxe_json.h`](src/nxe_json.h) for full documentation. Quick
